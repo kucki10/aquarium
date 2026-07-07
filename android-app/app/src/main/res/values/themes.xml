@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KidsAquarium" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- edge-to-edge: system bars are made transparent via enableEdgeToEdge() -->
+        <item name="android:windowBackground">#E8F6FC</item>
+    </style>
+</resources>

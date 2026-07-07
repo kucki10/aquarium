@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kids Aquarium — Colouring Templates</title>
+<style>
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; background: #eef6fb; }
+  .toolbar { padding: 16px; text-align: center; }
+  .toolbar button { font-size: 18px; padding: 10px 24px; border-radius: 8px; border: none;
+                    background: #1e88e5; color: white; cursor: pointer; }
+  .hint { color: #456; margin-top: 8px; font-size: 14px; }
+  .page { width: 210mm; height: 297mm; margin: 8px auto; background: white;
+          box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .page img { width: 100%; height: 100%; display: block; }
+  @media print {
+    .toolbar { display: none; }
+    body { background: white; }
+    .page { margin: 0; box-shadow: none; page-break-after: always; }
+    @page { size: A4 portrait; margin: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">🖨️ Print all 4 templates</button>
+    <div class="hint">Print at <b>100% scale</b> (no "fit to page") — the black corner squares must stay 12&nbsp;mm.</div>
+  </div>
+  <div class="page"><img src="fish.svg" alt="Fish template"></div>
+  <div class="page"><img src="dolphin.svg" alt="Dolphin template"></div>
+  <div class="page"><img src="starfish.svg" alt="Sea star template"></div>
+  <div class="page"><img src="octopus.svg" alt="Octopus template"></div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <rect width="210" height="297" fill="white"/>
+
+  <!-- corner markers (SPEC.md) -->
+  <rect x="10" y="10" width="12" height="12" fill="black"/>
+  <rect x="188" y="10" width="12" height="12" fill="black"/>
+  <rect x="10" y="275" width="12" height="12" fill="black"/>
+  <rect x="188" y="275" width="12" height="12" fill="black"/>
+
+  <!-- type ID: reference + slot 1 = fish -->
+  <rect x="78" y="278" width="6" height="6" fill="black"/>
+  <rect x="90" y="278" width="6" height="6" fill="black"/>
+
+  <!-- title (inside top erase band) -->
+  <text x="105" y="21" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="black">FISCH · FISH</text>
+  <!-- footer note (inside bottom erase band) -->
+  <text x="105" y="273" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="4.5" fill="black">Male mich aus und erwecke mich zum Leben! · Colour me in and bring me to life!</text>
+
+  <g stroke="black" stroke-linejoin="round" stroke-linecap="round" fill="white">
+    <!-- tail (behind body) -->
+    <path d="M 148 150 C 158 132, 166 120, 179 110 C 173 134, 173 166, 179 190 C 166 180, 158 168, 148 150 Z" stroke-width="2.2"/>
+    <!-- dorsal fin (behind body) -->
+    <path d="M 84 102 C 88 78, 112 68, 130 76 C 120 88, 111 96, 106 102 Z" stroke-width="2.2"/>
+    <!-- belly fin (behind body) -->
+    <path d="M 96 200 C 92 218, 101 230, 116 232 C 113 219, 110 209, 105 200 Z" stroke-width="2.2"/>
+    <!-- body -->
+    <path d="M 36 150 C 44 116, 76 94, 105 94 C 134 94, 151 120, 154 150 C 151 180, 134 206, 105 206 C 76 206, 44 184, 36 150 Z" stroke-width="2.2"/>
+    <!-- gill line -->
+    <path d="M 79 116 Q 70 150 79 184" stroke-width="1.6" fill="none"/>
+    <!-- colour stripes -->
+    <path d="M 101 95 C 108 130, 108 170, 101 205" stroke-width="1.6" fill="none"/>
+    <path d="M 124 100 C 132 132, 132 168, 124 200" stroke-width="1.6" fill="none"/>
+    <!-- pectoral fin -->
+    <path d="M 96 140 C 112 144, 119 158, 112 172 C 100 166, 95 152, 96 140 Z" stroke-width="1.8"/>
+    <!-- eye -->
+    <circle cx="64" cy="134" r="7.5" stroke-width="1.8"/>
+    <circle cx="66" cy="136" r="3" fill="black" stroke="none"/>
+    <!-- mouth -->
+    <path d="M 40 164 Q 50 172 61 168" stroke-width="1.8" fill="none"/>
+  </g>
+
+  <!-- bubbles to colour -->
+  <g stroke="black" stroke-width="1.4" fill="white">
+    <circle cx="42" cy="92" r="5"/>
+    <circle cx="52" cy="74" r="7"/>
+    <circle cx="40" cy="56" r="4"/>
+    <circle cx="160" cy="228" r="6"/>
+    <circle cx="148" cy="244" r="4"/>
+  </g>
+</svg>

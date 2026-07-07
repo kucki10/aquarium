@@ -1,0 +1,14 @@
+# Node
+node_modules/
+server/data/
+
+# Android
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/.idea/
+*.iml
+
+# macOS
+.DS_Store
