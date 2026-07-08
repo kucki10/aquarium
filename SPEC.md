@@ -63,10 +63,18 @@ confirm/override the type before saving.
    downscaled, adaptively-thresholded image).
 3. Perspective-warp marker centers → 1068 x 1590 px crop rect (6 px/mm).
 4. Erase 12 mm (72 px) border band → transparent.
-5. **White removal**: sample the paper white point (median of border-adjacent
-   pixels), then make a pixel transparent when it is "paper-like":
-   luminance > ~0.82 x white point AND saturation < ~0.18. Feather alpha near
-   the threshold to avoid hard fringes.
+5. **White removal** (colour-cast tolerant — the camera's auto white balance
+   can turn the paper blue on warm backgrounds):
+   a. Estimate the paper colour per horizontal band (median R,G,B of the
+      border-adjacent ring) and white-balance each row against the interpolated
+      band colour, so a vertically varying cast is neutralised.
+   b. Refine: re-balance against the median of all bright low-saturation
+      (near-paper) pixels across the sheet — corrects interior tint the border
+      ring can't see (vignetting). Skipped when near-paper pixels cover < ~15%.
+   c. Make a pixel transparent when it is "paper-like" on the balanced image:
+      high luminance relative to the white point (feathered ~0.60–0.78 of the
+      white point) AND low saturation (feathered ~0.15–0.26). Ink (dark) and
+      coloured pixels stay opaque.
 6. Optional cleanup: drop tiny orphan specks (connected components < ~40 px).
 7. Auto-crop the result to the bounding box of opaque pixels + 8 px padding.
 8. Save as PNG with alpha into the gallery; attempt type-ID detection and

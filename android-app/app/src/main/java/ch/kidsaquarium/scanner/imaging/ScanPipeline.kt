@@ -63,12 +63,15 @@ object ScanPipeline {
         //    white-balance the warp against it, so paper is removable (and crayon
         //    colours true) regardless of the lighting. Then white point + type ID.
         val border = TemplateSpec.ERASE_BORDER_PX
-        val paper = WhiteRemoval.estimatePaperColor(warped, ww, wh, border)
-        val gains = WhiteRemoval.whiteBalance(warped, paper)
+        val field = WhiteRemoval.estimatePaperField(warped, ww, wh, border)
+        val balanced = WhiteRemoval.whiteBalanceField(warped, ww, wh, border, field)
+        val refineGains = if (balanced) WhiteRemoval.refineBalance(warped) else null
         log(
-            "pipeline: paper=(${paper[0]},${paper[1]},${paper[2]}) " +
-                (gains?.let { g -> "wbGains=(${"%.2f".format(g[0])},${"%.2f".format(g[1])},${"%.2f".format(g[2])})" }
-                    ?: "whiteBalance SKIPPED (sample too dark to be paper)")
+            "pipeline: paperField top=(${field.first().joinToString(",")}) " +
+                "bottom=(${field.last().joinToString(",")}) " +
+                (if (balanced) "white-balanced" else "whiteBalance SKIPPED (sample too dark to be paper)") +
+                (refineGains?.let { g -> ", refine=(${"%.2f".format(g[0])},${"%.2f".format(g[1])},${"%.2f".format(g[2])})" }
+                    ?: ", refine skipped")
         )
         val whitePoint = WhiteRemoval.estimateWhitePoint(warped, ww, wh, border)
         val type = TypeId.detectType(warped, ww, wh, whitePoint)

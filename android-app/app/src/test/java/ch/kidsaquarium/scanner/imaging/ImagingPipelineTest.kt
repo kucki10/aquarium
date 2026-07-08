@@ -184,34 +184,47 @@ class ImagingPipelineTest {
     }
 
     @Test
-    fun `white removal survives a blue colour cast`() = colourCastTest(0.78, 0.90, 1.12)
+    fun `white removal survives a blue colour cast`() =
+        colourCastTest { _ -> doubleArrayOf(0.78, 0.90, 1.12) }
 
     @Test
-    fun `white removal survives a warm colour cast`() = colourCastTest(1.12, 0.95, 0.78)
+    fun `white removal survives a warm colour cast`() =
+        colourCastTest { _ -> doubleArrayOf(1.12, 0.95, 0.78) }
 
-    /** Camera white-balance miss: every pixel tinted, paper no longer neutral. */
-    private fun colourCastTest(cr: Double, cg: Double, cb: Double) {
-        fun cast(color: Int) = Pixels.argb(
-            255,
-            (Pixels.red(color) * cr).toInt().coerceIn(0, 255),
-            (Pixels.green(color) * cg).toInt().coerceIn(0, 255),
-            (Pixels.blue(color) * cb).toInt().coerceIn(0, 255),
-        )
+    @Test
+    fun `white removal survives a vertically varying cast (mixed lighting)`() =
+        colourCastTest { yFrac ->
+            // neutral at the top, strongly blue at the bottom
+            doubleArrayOf(1.0 - 0.25 * yFrac, 1.0 - 0.10 * yFrac, 1.0 + 0.12 * yFrac)
+        }
+
+    /** Camera white-balance miss: pixels tinted (possibly y-dependent), paper no longer neutral. */
+    private fun colourCastTest(castAt: (Double) -> DoubleArray) {
         val w = 400
         val h = 400
-        val px = IntArray(w * h) { cast(white) }
-        for (y in 150 until 170) for (x in 100 until 300) px[y * w + x] = cast(black)
-        for (y in 200 until 260) for (x in 150 until 250) px[y * w + x] = cast(red)
+        fun cast(color: Int, y: Int): Int {
+            val c = castAt(y.toDouble() / h)
+            return Pixels.argb(
+                255,
+                (Pixels.red(color) * c[0]).toInt().coerceIn(0, 255),
+                (Pixels.green(color) * c[1]).toInt().coerceIn(0, 255),
+                (Pixels.blue(color) * c[2]).toInt().coerceIn(0, 255),
+            )
+        }
+        val px = IntArray(w * h) { cast(white, it / w) }
+        for (y in 150 until 170) for (x in 100 until 300) px[y * w + x] = cast(black, y)
+        for (y in 200 until 260) for (x in 150 until 250) px[y * w + x] = cast(red, y)
 
         val border = 40
-        val paper = WhiteRemoval.estimatePaperColor(px, w, h, border)
-        val gains = WhiteRemoval.whiteBalance(px, paper)
-        assertTrue("white balance should engage on a cast image", gains != null)
+        val field = WhiteRemoval.estimatePaperField(px, w, h, border)
+        assertTrue("white balance should engage on a cast image", WhiteRemoval.whiteBalanceField(px, w, h, border, field))
         val wp = WhiteRemoval.estimateWhitePoint(px, w, h, border)
         WhiteRemoval.eraseBorder(px, w, h, border)
         WhiteRemoval.removeWhite(px, w, h, wp)
 
-        assertEquals("cast paper must be transparent", 0, Pixels.alpha(px[100 * w + 320]))
+        assertEquals("cast paper (top) must be transparent", 0, Pixels.alpha(px[60 * w + 200]))
+        assertEquals("cast paper (mid) must be transparent", 0, Pixels.alpha(px[100 * w + 320]))
+        assertEquals("cast paper (bottom) must be transparent", 0, Pixels.alpha(px[330 * w + 200]))
         assertEquals("ink must stay opaque", 255, Pixels.alpha(px[160 * w + 200]))
         assertEquals("colour must stay opaque", 255, Pixels.alpha(px[230 * w + 200]))
     }

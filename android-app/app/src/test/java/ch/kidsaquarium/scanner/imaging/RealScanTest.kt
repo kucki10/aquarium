@@ -28,6 +28,15 @@ class RealScanTest {
         "scan_3619659745547236400.jpg",
         "scan_4331349717695535974.jpg",
         "scan_6082495367468374301.jpg",
+        // session: coloured OKTOPUS sheet under different lighting/white balance
+        "scan_471830483727861372.jpg", // wooden floor — strong BLUE cast on the paper
+        "scan_5993412463427623215.jpg", // dark desk — near-white paper
+    )
+
+    /** Fixtures whose paper photographed with a colour cast (name -> description). */
+    private val castFixtures = mapOf(
+        "scan_471830483727861372.jpg" to "blue cast (wooden floor)",
+        "scan_5993412463427623215.jpg" to "near-white (dark desk)",
     )
 
     private fun load(name: String): Triple<IntArray, Int, Int> {
@@ -108,6 +117,33 @@ class RealScanTest {
                 "REALSCAN $name cutout ${ok.width}x${ok.height} " +
                     "opaque=${"%.3f".format(fraction)} type=${ok.detectedType?.id} -> ${outFile.absolutePath}"
             )
+        }
+    }
+
+    @Test
+    fun `paper background is removed regardless of colour cast`() {
+        for ((name, desc) in castFixtures) {
+            val (px, w, h) = load(name)
+            val outcome = ScanPipeline.process(px, w, h)
+            assertTrue("$name ($desc): pipeline did not succeed: $outcome", outcome is ScanPipeline.Outcome.Ok)
+            val ok = outcome as ScanPipeline.Outcome.Ok
+
+            // Fully-coloured octopus: real ink, but far from a solid rectangle.
+            val opaque = ok.pixels.count { Pixels.alpha(it) > 128 }
+            val fraction = opaque.toDouble() / ok.pixels.size
+            assertTrue("$name ($desc): opaque fraction $fraction implausible", fraction in 0.02..0.6)
+
+            // If the cast paper survived, the autocrop corners would be solid colour.
+            val s = 24
+            val patches = listOf(0 to 0, ok.width - s to 0, 0 to ok.height - s, ok.width - s to ok.height - s)
+            for ((px0, py0) in patches) {
+                var op = 0
+                for (dy in 0 until s) for (dx in 0 until s) {
+                    if (Pixels.alpha(ok.pixels[(py0 + dy) * ok.width + (px0 + dx)]) > 128) op++
+                }
+                val f = op.toDouble() / (s * s)
+                assertTrue("$name ($desc): corner patch at ($px0,$py0) still ${"%.0f".format(f * 100)}% opaque — background not removed", f < 0.3)
+            }
         }
     }
 }
